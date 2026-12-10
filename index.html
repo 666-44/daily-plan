@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="每日计划">
+<meta name="theme-color" content="#2d4a8a">
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<title>每日计划</title>
+<style>
+:root{--ink:#2a2540;--paper:#fbf6e8;--a:#2d4a8a;--b:#d9533b;--c:#f2b632;--d:#5c8f4e;--line:2.5px solid var(--ink);--shadow:5px 6px 0 rgba(42,37,64,.85);--r:22px 14px 24px 12px/14px 22px 12px 24px;--disp:"STKaiti","Kaiti SC","KaiTi","PingFang SC",serif;--body:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--onA:#fff;--herotext:#fff}
+body[data-style="vivid"]{--ink:#1d1038;--paper:#fff;--a:#7b2ff7;--b:#ff3d7f;--c:#ffd000;--d:#00b89c;--line:0 solid transparent;--shadow:0 10px 28px rgba(60,10,120,.28);--r:26px;--disp:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--body);color:var(--ink);background:var(--a);min-height:100vh;line-height:1.5}
+#scene{position:fixed;left:0;top:0;z-index:0;display:block}
+main{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:0 14px calc(130px + env(safe-area-inset-bottom))}
+header{min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(56px + env(safe-area-inset-top)) 4px 16px;color:var(--herotext);text-shadow:0 2px 0 rgba(20,10,40,.55),0 0 18px rgba(20,10,40,.5)}
+h1{font-family:var(--disp);font-size:clamp(34px,9vw,54px);line-height:1.15;font-weight:900}
+#sub{font-size:17px;font-weight:700;margin-top:4px}
+.meter{height:18px;margin-top:12px;background:var(--paper);border:var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--b));transition:width .5s}
+nav{display:flex;gap:8px;position:sticky;top:env(safe-area-inset-top);z-index:5;padding:8px 0}
+nav button{flex:1;padding:10px 0;font:700 17px var(--disp);color:var(--ink);background:var(--paper);border:var(--line);border-radius:var(--r);cursor:pointer;box-shadow:0 3px 10px rgba(20,10,40,.25)}
+nav button.on{background:var(--a);color:var(--onA)}
+.card{background:var(--paper);border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px;margin:14px 0}
+h2{font:900 22px var(--disp);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2 small{font:600 13px var(--body);opacity:.65}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+input,select,textarea{width:100%;font:16px var(--body);color:var(--ink);background:#fff;border:2px solid color-mix(in srgb,var(--ink) 35%,#fff);border-radius:12px;padding:10px 12px;min-width:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--a);vertical-align:-4px;margin-right:6px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 130px}
+.btn{font:700 16px var(--body);padding:11px 16px;border-radius:14px;border:var(--line);background:var(--a);color:var(--onA);cursor:pointer}
+.btn.alt{background:var(--c);color:#2a2008}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.btn.small{font-size:13px;padding:6px 10px;flex:0 0 auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+ul{list-style:none}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 18%,transparent);position:relative;background:var(--paper)}
+li:last-child>.item,.item:last-child:not(div){border-bottom:0}
+li.swipe{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+li.swipe .item{transition:transform .2s}
+li.swiping .item{transition:none}
+li.swiping{overflow:hidden}
+.under{position:absolute;inset:2px 0;display:none;align-items:center;justify-content:flex-end;padding-right:12px;border-radius:12px;background:#f3b3a8;color:#5a0d06;font-weight:900;font-size:14px}
+li.swiping .under{display:flex}
+li.armed .under{background:#d3321f;color:#fff}
+li.lift{z-index:3;transform:scale(1.02)}
+li.lift .item{box-shadow:0 8px 22px rgba(20,10,40,.28);border-radius:12px;padding-left:8px;padding-right:8px}
+li.peek .item{animation:peek 1.4s ease .6s 1}
+li.peek .under{display:flex}
+@keyframes peek{35%,65%{transform:translateX(-92px)}}
+.mini{background:none;border:0;font-size:19px;cursor:pointer;padding:4px}
+@media (hover:none){li.swipe .del{display:none}}
+.stamp{position:absolute;right:56px;top:50%;translate:0 -50%;rotate:-14deg;min-width:44px;height:44px;padding:0 6px;border:3px double var(--b);border-radius:50%;color:var(--b);display:flex;align-items:center;justify-content:center;font:900 15px var(--disp);opacity:.85;pointer-events:none}
+.just .stamp{animation:stamp .4s cubic-bezier(.3,1.6,.6,1) .3s backwards}
+@keyframes stamp{from{scale:2.6;opacity:0}}
+.just .t b{animation:brush .35s ease-out}
+.just .tick{animation:pop .35s cubic-bezier(.2,1.8,.5,1)}
+@keyframes brush{from{background-size:0% 5px,0% 2px}}
+.hint{font-size:13px;display:flex;gap:10px;align-items:center;padding:12px 14px}
+#pet{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;background:none;border:0;cursor:pointer;width:68px;filter:drop-shadow(0 4px 6px rgba(20,10,40,.35))}
+#pet svg{display:block;width:100%;animation:breathe 3.6s ease-in-out infinite;transform-origin:bottom}
+#pet.jump{animation:jump .5s ease}
+.eyes{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes jump{35%{translate:0 -22px}70%{translate:0 2px}}
+#bubble{position:fixed;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:6;max-width:220px;background:#fff;color:#2a2540;border:2px solid #2a2540;border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:14px;font-weight:700;animation:pop .25s}
+#unbox,#focus{position:fixed;inset:0;z-index:25;background:rgba(20,10,40,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+#unbox{z-index:28}
+#unbox .card,#focus .card{width:100%;max-width:380px;max-height:92vh;overflow:auto;text-align:center}
+#unbox h3,#focus h3{font:900 24px var(--disp)}
+.boxStage{position:relative;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px auto 0;max-width:270px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.boxStage canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;cursor:grab}
+.boxStage.open{animation:pop .45s cubic-bezier(.2,1.6,.5,1)}
+.prize .big{font-size:80px;line-height:1.2}
+.prize b{font-size:22px}
+.boxIcon{font-size:90px;line-height:1;background:none;border:0;cursor:pointer;touch-action:none;padding:8px}
+.boxIcon.shake{animation:shake .3s}
+.boxIcon.holding{animation:shake .25s infinite}
+@keyframes shake{25%{rotate:-9deg}75%{rotate:9deg}}
+.boxMeter{width:160px;height:10px;border-radius:9px;background:#0002;overflow:hidden;margin-top:12px}
+.boxMeter i{display:block;height:100%;width:0;background:var(--b)}
+.dial{--p:0deg;width:210px;height:210px;margin:14px auto;border-radius:50%;background:conic-gradient(var(--b) var(--p),#0001 0);padding:12px}
+.dial .face{width:100%;height:100%;border-radius:50%;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial svg{width:86px}
+.dial b{font:900 36px var(--body);font-variant-numeric:tabular-nums}
+#focusPill{position:fixed;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:7}
+.growth{display:flex;gap:16px;align-items:center}
+.growth svg{width:100px;flex:0 0 100px}
+.growth .meter{height:12px;box-shadow:none;margin:8px 0}
+.tick{flex:0 0 34px;height:34px;border-radius:46% 54% 50% 50%;border:2.5px solid var(--a);background:#fff;font-size:20px;font-weight:900;color:#fff;cursor:pointer}
+.tick:disabled{opacity:.35;cursor:default}
+.done .tick{background:var(--d);border-color:var(--d)}
+.item .t{flex:1;min-width:0;word-break:break-word;font-size:17px;cursor:pointer}
+.item.done .t{padding-right:44px}
+.item .t small{display:block;font-size:12px;opacity:.65}
+.done .t b{opacity:.65;padding:0 3px;background:linear-gradient(var(--b),var(--b)) no-repeat 0 54%/100% 5px,linear-gradient(var(--b),var(--b)) no-repeat 100% 72%/92% 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.item .t b{font-weight:600}
+.time{font:900 16px var(--body);color:var(--a);flex:0 0 48px}
+.late .time{color:var(--b)}
+.del{background:none;border:0;font-size:22px;color:var(--ink);opacity:.4;cursor:pointer;padding:4px 6px}
+.empty{opacity:.65;font-size:15px;padding:6px 0}
+.daybar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.daybar .btn{background:var(--paper);color:var(--ink);box-shadow:0 3px 10px rgba(20,10,40,.25)}
+#dayLabel{background:var(--paper);border-radius:14px;padding:8px 14px;font-weight:700;border:var(--line)}
+.reward{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 18%,transparent)}
+.reward:last-child{border-bottom:0}
+.reward .ico{font-size:40px;line-height:1.1}
+.reward .info{flex:1;min-width:0;font-size:13px}
+.reward .info b{font-size:18px;display:block}
+.reward .meter{height:12px;margin:8px 0 4px;box-shadow:none}
+.won{color:var(--b);font-weight:900}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.nums b{display:block;font:900 34px var(--disp);color:var(--a)}
+.nums span{font-size:12px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:150px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}
+.bars i{display:block;width:100%;background:var(--a);border-radius:10px 10px 4px 4px;min-height:3px}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.heat i{aspect-ratio:1;border-radius:6px;background:color-mix(in srgb,var(--d) var(--p),#e8e4da)}
+.note{font-size:13px;opacity:.75;margin-top:8px}
+ol.steps{padding-left:20px;font-size:14px;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;margin-top:12px}
+#syncState{font-size:13px;margin-top:8px;font-weight:700}
+#modal{position:fixed;inset:0;z-index:30;background:rgba(20,10,40,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#modal .card{width:100%;max-width:420px;max-height:80vh;overflow:auto;text-align:center;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
+#modal .big{font-size:72px;line-height:1.2}
+#modal h3{font:900 26px var(--disp);margin:6px 0}
+#modal ul{text-align:left;margin:10px 0}
+#modal li{padding:6px 0;border-bottom:1px dashed #9996}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#toast{position:fixed;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;background:#201838;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;max-width:calc(100vw - 110px);display:flex;gap:12px;align-items:center}
+#toast button{background:#ffd23f;color:#2a2008;border:0;border-radius:9px;padding:6px 12px;font:900 14px var(--body);cursor:pointer;white-space:nowrap}
+#falling,#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#party{position:absolute;top:0;left:0;right:0;height:300px;pointer-events:none;overflow:hidden}
+#falling{z-index:1}
+#party{z-index:4}
+#confetti{z-index:35;width:100%;height:100%}
+#falling span{position:absolute;top:-40px;animation:fall linear infinite;opacity:.9}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(300deg)}}
+#party svg{position:absolute;top:0;left:0;width:100%;height:62px}
+.balloon{position:absolute;width:46px;height:58px;border-radius:50% 50% 48% 48%;animation:bob 3.4s ease-in-out infinite alternate;box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),inset 8px 8px 0 rgba(255,255,255,.3)}
+.balloon::after{content:"";position:absolute;left:22px;top:58px;width:1.5px;height:56px;background:#fff9}
+@keyframes bob{to{transform:translateY(-18px) rotate(6deg)}}
+.ribbon{display:inline-block;background:var(--c);color:#3a2400;text-shadow:none;padding:5px 16px;border-radius:30px;font-weight:900;margin-bottom:10px;align-self:flex-start;border:var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#falling{display:none}}
+</style>
+</head>
+<body data-style="oil">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="falling" aria-hidden="true"></div>
+<div id="party" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="ribbon" id="ribbon" hidden></div>
+    <h1 id="title">每日计划</h1>
+    <div id="sub"></div>
+    <div class="meter" aria-label="今日进度"><i id="bar"></i></div>
+  </header>
+  <nav>
+    <button data-tab="today" class="on">今天</button>
+    <button data-tab="reward">奖励</button>
+    <button data-tab="stats">统计</button>
+    <button data-tab="set">设置</button>
+  </nav>
+
+  <section id="tab-today">
+    <div class="daybar">
+      <button class="btn small" data-act="prev">前一天</button>
+      <span id="dayLabel"></span>
+      <button class="btn small" data-act="next">后一天</button>
+    </div>
+    <div id="lists"></div>
+    <form class="card" id="addForm">
+      <h2>添加一件事</h2>
+      <input id="fTitle" placeholder="例如：背 30 个单词" maxlength="60" required aria-label="事情内容">
+      <div class="row">
+        <div><label for="fType">类型</label><select id="fType"><option value="habit">每天固定打卡</option><option value="todo">只做一次</option></select></div>
+        <div><label for="fTime">时间（可不填）</label><input type="time" id="fTime"></div>
+        <div id="fDateBox"><label for="fDate">日期</label><input type="date" id="fDate"></div>
+      </div>
+      <div class="row"><button class="btn">添加</button></div>
+    </form>
+  </section>
+
+  <section id="tab-reward" hidden>
+    <div class="card"><h2>我的奖励</h2><ul id="rewardList"></ul></div>
+    <form class="card" id="rewardForm">
+      <h2>设置一个新奖励</h2>
+      <div class="row">
+        <div style="flex:3 1 180px"><label for="rName">奖品</label><input id="rName" placeholder="例如：喝一杯奶茶" maxlength="30" required></div>
+        <div style="flex:1 1 80px"><label for="rIco">图标</label><select id="rIco"><option>🎁</option><option>🧋</option><option>🎮</option><option>🍗</option><option>🍰</option><option>👟</option><option>🎬</option><option>✈️</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="rStart">开始日期</label><input type="date" id="rStart" required></div>
+        <div><label for="rEnd">结束日期</label><input type="date" id="rEnd" required></div>
+      </div>
+      <div class="row">
+        <div><label for="rRule">达成条件</label><select id="rRule"><option value="daily">这段时间每天全部完成</option><option value="count">这段时间累计完成若干次</option></select></div>
+        <div id="rCountBox" hidden><label for="rCount">累计次数</label><input type="number" id="rCount" min="1" value="10"></div>
+      </div>
+      <div class="row">
+        <div><label for="rFrom">只算几点之后打的卡（可不填）</label><input type="time" id="rFrom"></div>
+        <div><label for="rTo">只算几点之前打的卡（可不填）</label><input type="time" id="rTo"></div>
+      </div>
+      <div class="row"><button class="btn alt">保存奖励</button></div>
+    </form>
+  </section>
+
+  <section id="tab-stats" hidden><div id="statsBox"></div></section>
+
+  <section id="tab-set" hidden>
+    <div class="card">
+      <h2>互动试玩</h2>
+      <p class="note" id="playNote"></p>
+      <div class="row"><button class="btn ghost" data-act="tryBox">试拆一次奖励</button><button class="btn ghost" data-act="tryFocus">试用 1 分钟专注</button></div>
+    </div>
+    <div class="card">
+      <h2>界面</h2>
+      <div class="row">
+        <button class="btn ghost" data-act="style" data-v="oil">卡通油画</button>
+        <button class="btn ghost" data-act="style" data-v="vivid">活力色彩</button>
+      </div>
+      <div class="row">
+        <div><label for="pvFest">预览节日界面</label><select id="pvFest"></select></div>
+        <div><label><input type="checkbox" id="pvParty">预览奖励日界面</label></div>
+      </div>
+      <p class="note">预览只是看效果，刷新页面后恢复。节日和奖励达成的当天会自动换装。</p>
+    </div>
+    <div class="card">
+      <h2>提醒</h2>
+      <label><input type="checkbox" id="sSound" checked>到点时播放提示音</label>
+      <div class="row">
+        <button class="btn ghost" data-act="testAlert">试听提醒</button>
+        <button class="btn ghost" data-act="notify">开启电脑系统通知</button>
+      </div>
+      <p class="note">到点弹窗只在网页开着时有效。网页关着也想被提醒，请用下面的手机日历。</p>
+    </div>
+    <div class="card">
+      <h2>导出到手机日历</h2>
+      <div class="row">
+        <div><label for="icsTime">另加一条每日总提醒（可清空）</label><input type="time" id="icsTime" value="21:00"></div>
+        <button class="btn" data-act="ics">导出日历文件</button>
+      </div>
+      <p class="note">会导出：带时间的固定打卡（每天重复）、今天起带时间的一次性事项。在 iPhone 的 Safari 里点导出，再打开下载的文件，选择添加到日历。改过计划后需要重新导出，请先删掉旧的日历事件，避免重复。</p>
+    </div>
+    <div class="card">
+      <h2>手机电脑同步</h2>
+      <label for="sToken">Gitee 私人令牌</label>
+      <input id="sToken" type="password" autocomplete="off" placeholder="粘贴令牌">
+      <div class="row">
+        <button class="btn" data-act="syncOn">开启自动同步</button>
+        <button class="btn ghost" data-act="syncNow">立即同步</button>
+        <button class="btn ghost" data-act="syncOff">关闭</button>
+      </div>
+      <div id="syncState"></div>
+      <details>
+        <summary>怎么拿到令牌</summary>
+        <ol class="steps">
+          <li>在 gitee.com 注册并登录。</li>
+          <li>进入“设置”里的“私人令牌”，点“生成新令牌”。</li>
+          <li>权限只勾选 gists（和默认必选项），提交后复制令牌。</li>
+          <li>电脑和手机都粘贴同一个令牌，点“开启自动同步”。</li>
+        </ol>
+        <p class="note">数据存在你账号下的私有代码片段里。令牌像密码一样，不要发给别人。</p>
+      </details>
+      <details>
+        <summary>备用方法：用同步码手动同步</summary>
+        <textarea id="code" rows="4" placeholder="在一台设备生成，发到另一台设备粘贴" aria-label="同步码"></textarea>
+        <div class="row">
+          <button class="btn ghost" data-act="makeCode">生成并复制同步码</button>
+          <button class="btn ghost" data-act="useCode">合并粘贴的同步码</button>
+        </div>
+        <p class="note">合并不会覆盖掉两边各自新增的内容。</p>
+      </details>
+    </div>
+  </section>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<button id="pet" data-act="pet"></button>
+<div id="bubble" hidden role="status"></div>
+<button id="focusPill" class="btn alt" data-act="focusShow" hidden></button>
+<div id="focus" hidden role="dialog" aria-modal="true"></div>
+<div id="unbox" hidden role="dialog" aria-modal="true"></div>
+<div id="modal" hidden role="dialog" aria-modal="true"><div class="card" id="modalBody"></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDays=(s,n)=>{const d=parseDay(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){toast('浏览器不让保存数据，请关闭无痕模式')}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- 数据 ---------- */
+const blank=()=>({habits:[],todos:[],checks:{},rewards:[],settings:{style:'oil',styleU:0}});
+function clean(o){
+  const b=blank(); if(!o||typeof o!=='object')return b;
+  const okDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s), okTime=s=>/^(\d{2}:\d{2})?$/.test(s||''), okId=s=>/^[a-z0-9]+$/i.test(s);
+  const list=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&okId(x.id)&&f(x));
+  b.habits=list(o.habits,x=>okDay(x.created)&&okTime(x.time));
+  b.todos=list(o.todos,x=>okDay(x.date)&&okTime(x.time));
+  b.rewards=list(o.rewards,x=>okDay(x.start)&&okDay(x.end)&&okTime(x.from)&&okTime(x.to));
+  b.checks=Object.assign({},o.checks);
+  if(o.settings)b.settings={style:o.settings.style==='vivid'?'vivid':'oil',styleU:+o.settings.styleU||0};
+  return b;
+}
+let S=blank();
+try{S=clean(JSON.parse(store.get('dp2_data')))}catch(e){}
+function save(sync=true){store.set('dp2_data',JSON.stringify(S));if(sync)queueSync()}
+function merge(a,b){
+  const list=(x,y)=>{const m=new Map();[...x,...y].forEach(i=>{const o=m.get(i.id);if(!o||(i.u||0)>(o.u||0))m.set(i.id,i)});return [...m.values()].sort((p,q)=>p.id<q.id?-1:1)};
+  const checks={};
+  [a.checks,b.checks].forEach(c=>Object.entries(c).forEach(([k,v])=>{if(!checks[k]||v.at>checks[k].at)checks[k]=v}));
+  return {habits:list(a.habits,b.habits),todos:list(a.todos,b.todos),checks:Object.fromEntries(Object.entries(checks).sort()),rewards:list(a.rewards,b.rewards),settings:(b.settings.styleU>a.settings.styleU?b:a).settings};
+}
+const itemsFor=day=>[
+  ...S.habits.filter(h=>h.created<=day&&(!h.delOn||h.delOn>day)).map(h=>({...h,kind:'habit'})),
+  ...S.todos.filter(t=>!t.del&&t.date===day).map(t=>({...t,kind:'todo'}))
+].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.ord??999)-(b.ord??999));
+const chk=(day,id)=>S.checks[day+'|'+id];
+const isDone=(day,id)=>!!(chk(day,id)&&chk(day,id).done);
+const dayStat=day=>{const it=itemsFor(day);return{total:it.length,done:it.filter(i=>isDone(day,i.id)).length}};
+
+/* ---------- 奖励 ---------- */
+function counts(day,id,r){
+  const c=chk(day,id); if(!c||!c.done)return false;
+  if(!r.from&&!r.to)return true;
+  const t=new Date(c.w||c.at), m=hm(t);
+  return ymd(t)===day && m>=(r.from||'00:00') && m<=(r.to||'23:59');
+}
+function progress(r){
+  const now=today(); let n=0,days=0,passed=0,had=0,missed=0;
+  for(let d=r.start,i=0;d<=r.end&&i<400;d=addDays(d,1),i++){
+    days++; if(d>now)continue;
+    const it=itemsFor(d), ok=it.filter(x=>counts(d,x.id,r)).length;
+    n+=ok;
+    if(!it.length)continue;
+    had++; if(ok===it.length)passed++; else if(d<now)missed++;
+  }
+  if(r.rule==='count')return{cur:Math.min(n,r.count),max:r.count,met:n>=r.count,missed:0,unit:'次'};
+  return{cur:passed,max:days,met:now>=r.end&&had>0&&passed===had,missed,unit:'天'};
+}
+function updateRewards(){
+  let changed=false;
+  S.rewards.filter(r=>!r.del&&!r.claimed).forEach(r=>{
+    const p=progress(r);
+    if(p.met&&!r.unlockedOn){r.unlockedOn=today();r.u=Date.now();changed=true}
+    else if(!p.met&&r.unlockedOn===today()){r.unlockedOn='';r.u=Date.now();changed=true}
+  });
+  if(changed)save();
+}
+const wonToday=()=>S.rewards.filter(r=>!r.del&&r.unlockedOn===today());
+function announceRewards(){
+  wonToday().filter(r=>!r.opened&&!r.claimed).forEach(r=>{
+    const key='dp2_won_'+r.id+'_'+today();
+    if(store.get(key))return;
+    setTimeout(()=>{const live=wonToday().find(x=>x.id===r.id);if(!live||live.opened||store.get(key))return;store.set(key,'1');openBox(live)},900);
+  });
+}
+
+/* ---------- 节日 ---------- */
+const FEST={
+  newyear:{name:'元旦',greet:'新年第一天，从第一个勾开始',a:'#8e1f4f',b:'#ff6b4a',c:'#ffd45c',d:'#2f8f6f',sky:['#1b1d52','#6b2f7a','#e8646a'],land:['#7a2b5c','#4a1f55','#2a1840'],motif:'fireworks',fall:['✨','🎉']},
+  cny:{name:'春节',greet:'新春快乐，万事顺意',a:'#b3191f',b:'#e8581c',c:'#ffc93c',d:'#1f7a5c',sky:['#7d0f18','#c3242b','#f2863a'],land:['#9c1a22','#701018','#4d0a12'],motif:'lanterns',fall:['🧧','✨','🏮']},
+  lantern:{name:'元宵节',greet:'花灯亮起来，汤圆别忘了',a:'#a3253a',b:'#f06a30',c:'#ffd166',d:'#3a7d68',sky:['#1f1a4d','#5a2a6e','#d9604c'],land:['#4b2260','#33194a','#201036'],motif:'lanterns',fall:['🏮','✨']},
+  valentine:{name:'情人节',greet:'也别忘了对自己好一点',a:'#b0306a',b:'#ff5c7a',c:'#ffc2d1',d:'#4a9a8a',sky:['#7a3b8f','#e56a9b','#ffc4b8'],land:['#c2487c','#963064','#6b2050'],motif:'hearts',fall:['💗','🌹']},
+  qingming:{name:'清明',greet:'春和景明，慢慢来',a:'#2f6b5a',b:'#6f9e4c',c:'#c8dc8a',d:'#2f8f6f',sky:['#6d93a8','#a9c8c4','#dfe9d2'],land:['#7fa66a','#527e52','#335a45'],motif:'willow',fall:['🍃']},
+  labor:{name:'劳动节',greet:'认真做事，也认真放假',a:'#1f6fb2',b:'#ee6b2f',c:'#ffd23f',d:'#3f9a52',sky:['#2478c9','#6fc1e8','#ffe9a8'],land:['#5aa84a','#35803e','#1f5c36'],motif:'flowers',fall:['🌼','✨']},
+  child:{name:'儿童节',greet:'今天允许自己幼稚一下',a:'#3b6fe0',b:'#ff5d8f',c:'#ffd83d',d:'#2bb673',sky:['#4aa8ff','#9bdcff','#fff1b8'],land:['#6fd06a','#3fb06a','#2a8a60'],motif:'balloons',fall:['🍭','🎈','⭐']},
+  duanwu:{name:'端午节',greet:'端午安康，吃个粽子',a:'#1f6b4a',b:'#c9542f',c:'#e8c24a',d:'#2f8f6f',sky:['#3a7f8c','#8cc4b0','#eef0c4'],land:['#2e7f8a','#20636f','#154a56'],motif:'boat',fall:['🍃','🎋']},
+  qixi:{name:'七夕',greet:'星河很长，今天的事一件件做',a:'#4b3a9c',b:'#e0568c',c:'#ffe08a',d:'#3a8f9a',sky:['#0d1240','#2b2a72','#7a4a96'],land:['#2c2460','#1d1848','#110f32'],motif:'moon',fall:['⭐','✨']},
+  midautumn:{name:'中秋节',greet:'月圆人团圆，记得联系家里',a:'#2b3f7a',b:'#e07a2f',c:'#ffd873',d:'#4f8a5a',sky:['#0f1c45','#2c4278','#a0668a'],land:['#24365e','#192745','#0f1a30'],motif:'moon',fall:['🍂','✨','🥮']},
+  national:{name:'国庆节',greet:'假期快乐，节奏别丢',a:'#b81c22',b:'#ee6a1f',c:'#ffd43b',d:'#2f7d55',sky:['#8a1420','#d2372c','#ffb24a'],land:['#a8222a','#7c141e','#540c16'],motif:'fireworks',fall:['✨','🎉']},
+  chongyang:{name:'重阳节',greet:'登高望远，问候一下长辈',a:'#8a4b1f',b:'#d9702a',c:'#f6c445',d:'#5f8a3a',sky:['#5a7fa6','#e7b27a','#ffe3a6'],land:['#b8762c','#8c5422','#5f3a1c'],motif:'flowers',fall:['🍁','🌼']},
+  halloween:{name:'万圣节',greet:'不给糖就继续打卡',a:'#5a2a82',b:'#f07a14',c:'#ffc233',d:'#4f9a3a',sky:['#14082a','#40165c','#c45a1c'],land:['#2c1244','#1e0c32','#120620'],motif:'pumpkins',fall:['🦇','🍬']},
+  dongzhi:{name:'冬至',greet:'白天开始变长了，记得吃顿热的',a:'#2a4f78',b:'#c4573a',c:'#f0cf8a',d:'#3f8a7a',sky:['#1e3352','#5a7ca0','#d6e2ea'],land:['#eef3f7','#c9d7e4','#9db2c8'],motif:'moon',fall:['❄️','🥟']},
+  christmas:{name:'圣诞节',greet:'圣诞快乐！清单做完拆礼物',a:'#14603f',b:'#c4262e',c:'#ffd45c',d:'#1f7a4f',sky:['#0b1b3a','#1f4670','#6f9cc0'],land:['#f4f8fc','#cfe0ef','#a8c1da'],motif:'xmas',fall:['❄️','❄️','🎁']}
+};
+const lunarFmt=new Intl.DateTimeFormat('en-US-u-ca-chinese',{month:'numeric',day:'numeric'});
+function lunar(d){const p=lunarFmt.formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value||'';return{m:g('month'),d:+g('day')}}
+// 这两年按固定日期表（浏览器自带农历在 2027 年春节前后会差一天），其他年份用浏览器农历
+const LUNAR={2027:{cny:'02-06',lantern:'02-20',duanwu:'06-09',qixi:'08-08',midautumn:'09-15',chongyang:'10-08'},2028:{cny:'01-26',lantern:'02-09',duanwu:'05-28',qixi:'08-26',midautumn:'10-03',chongyang:'10-26'}};
+function lunarFest(day){
+  const T=LUNAR[day.slice(0,4)];
+  if(T){
+    const first=day.slice(0,4)+'-'+T.cny;
+    if(day>=addDays(first,-1)&&day<=addDays(first,5))return'cny';
+    return Object.keys(T).find(k=>k!=='cny'&&day.slice(5)===T[k])||'';
+  }
+  try{
+    const l=lunar(parseDay(day)),t=lunar(parseDay(addDays(day,1)));
+    if((t.m==='1'&&t.d===1)||(l.m==='1'&&l.d<=6))return'cny';
+    return({'1-15':'lantern','5-5':'duanwu','7-7':'qixi','8-15':'midautumn','9-9':'chongyang'})[l.m+'-'+l.d]||'';
+  }catch(e){return''}
+}
+function festivalOf(day){
+  const d=parseDay(day),y=d.getFullYear()%100,m=d.getMonth()+1,n=d.getDate();
+  const moonFest=lunarFest(day);if(moonFest)return moonFest;
+  if(m===1&&n===1)return'newyear';
+  if(m===2&&n===14)return'valentine';
+  if(m===4&&n===Math.floor(y*.2422+4.81)-Math.floor(y/4))return'qingming';
+  if(m===5&&n<=5)return'labor';
+  if(m===6&&n===1)return'child';
+  if(m===10&&n<=7)return'national';
+  if(m===10&&n===31)return'halloween';
+  if(m===12&&n===Math.floor(y*.2422+21.94)-Math.floor(y/4))return'dongzhi';
+  if(m===12&&(n===24||n===25))return'christmas';
+  return'';
+}
+
+/* ---------- 画面 ---------- */
+let pv={fest:'',party:false}, look='';
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function paint(kind){
+  const cv=$('#scene'),W=innerWidth,H=Math.max(innerHeight,Math.min(screen.height,1200)),dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';
+  const R=rng(20261210),pick=a=>a[Math.floor(R()*a.length)],F=FEST[kind];
+  const circle=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  const dab=(x,y,ang,len,w,col,al=1)=>{
+    const dx=Math.cos(ang)*len/2,dy=Math.sin(ang)*len/2;
+    g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x-dx,y-dy);g.quadraticCurveTo(x+(R()-.5)*w,y+(R()-.5)*w,x+dx,y+dy);g.stroke();
+    g.globalAlpha=al*.28;g.strokeStyle='#fff';g.lineWidth=Math.max(1,w*.18);g.beginPath();g.moveTo(x-dx,y-dy-w*.22);g.lineTo(x+dx*.7,y+dy*.7-w*.22);g.stroke();g.globalAlpha=1;
+  };
+
+  if(kind==='vivid'){
+    const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#7b2ff7');bg.addColorStop(.5,'#ff3d7f');bg.addColorStop(1,'#ff9a1f');
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    circle(W*.84,110,92,'#ffd000');circle(W*.84,110,52,'#fff2a8');circle(W*.05,H*.55,150,'#00c2a8');circle(W*.95,H*.86,170,'#4527d8');
+    g.strokeStyle='#fff';g.lineWidth=9;g.globalAlpha=.55;
+    for(let k=0;k<3;k++){g.beginPath();for(let i=0;i*26<W+40;i++)g.lineTo(i*26-10,70+k*24+(i%2?-11:11));if(k!==1)g.stroke()}
+    g.globalAlpha=1;
+    for(let i=0;i<W*H/9000;i++){const x=R()*W,y=R()*H,c=pick(['#ffd000','#00e0c0','#fff','#ff7ab0']);
+      if(R()<.5)circle(x,y,2+R()*5,c);else dab(x,y,R()*7,10+R()*16,5,c)}
+    return;
+  }
+
+  let sky=['#2d4a8a','#4f86c6','#f6d58a'],land=['#8fb35a','#5c8f4e','#3d6b45'],sun='#f2b632';
+  if(kind==='party'){sky=['#3a1a78','#c0397a','#ffb04a'];land=['#f08a3c','#d4506a','#7a2e78']}
+  if(F){sky=F.sky;land=F.land;sun=F.c}
+  const hz=205;
+  const bg=g.createLinearGradient(0,0,0,hz+60);bg.addColorStop(0,sky[0]);bg.addColorStop(.6,sky[1]);bg.addColorStop(1,sky[2]);
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  for(let i=0;i<W*.9;i++){
+    const x=R()*W,y=R()*(hz+40),t=y/(hz+40),col=t<.35?sky[0]:t<.7?sky[1]:sky[2];
+    dab(x,y,Math.sin(x/90+y/50)*.7,18+R()*26,6+R()*6,R()<.12?'#fff':col,R()<.12?.35:.85);
+  }
+  const night=['moon','fireworks','pumpkins','xmas','lanterns'].includes(F&&F.motif);
+  const sx=W*.8,sy=84;
+  if(!night||F.motif==='pumpkins'){
+    for(let r=78;r>8;r-=9)for(let a=0;a<6.28;a+=11/r)dab(sx+Math.cos(a)*r,sy+Math.sin(a)*r,a+1.57,16,7,r>52?'#fff3c4':sun,r>52?.4:.95);
+    circle(sx,sy,20,sun);
+  }
+  if(!night){
+    [[W*.2,66,1],[W*.52,112,.7]].forEach(([cx,cy,s])=>{
+      for(let i=0;i<90;i++)dab(cx+(R()-.5)*130*s,cy+(R()-.5)*34*s-Math.abs(R()-.5)*20,(R()-.5)*1.4,22*s,10*s,pick(['#fff','#fdf3dc','#e6ecf8']),.9);
+    });
+  }
+  land.forEach((col,i)=>{
+    const base=hz+i*48,amp=26,ph=i*2.1,top=x=>base+Math.sin(x/(110+i*30)+ph)*amp+Math.sin(x/47+ph)*7;
+    g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,top(x));g.lineTo(W+8,H);g.fill();
+    g.strokeStyle='rgba(35,25,55,.75)';g.lineWidth=3;g.beginPath();for(let x=0;x<=W+8;x+=8)g.lineTo(x,top(x));g.stroke();
+    const depth=i===2?H-base:90;
+    for(let k=0;k<W*depth/520;k++){const x=R()*W,y=top(x)+8+R()*depth;dab(x,y,-.5+Math.sin(x/60)*.5,12+R()*16,5+R()*4,pick([col,col,land[(i+1)%3],'#f6e6a0']),.55)}
+  });
+  const motif=F?F.motif:'flowers';
+  const flowers=(n,cols)=>{for(let i=0;i<n;i++){const x=R()*W,y=hz+95+R()*(H-hz-110),c=pick(cols);for(let a=0;a<5;a++)dab(x+Math.cos(a*1.26)*6,y+Math.sin(a*1.26)*6,a*1.26,6,7,c);circle(x,y,3.5,'#f2b632')}};
+  const lanternAt=(x,y,s)=>{
+    g.strokeStyle='#ffd45c';g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,y-26*s);g.stroke();
+    circle(x,y,40*s,'rgba(255,210,90,.22)');
+    g.fillStyle='#e4322b';g.beginPath();g.ellipse(x,y,26*s,22*s,0,0,7);g.fill();
+    g.strokeStyle='#ffd45c';g.beginPath();g.ellipse(x,y,12*s,22*s,0,0,7);g.stroke();
+    g.fillStyle='#ffc93c';g.fillRect(x-12*s,y-27*s,24*s,7*s);g.fillRect(x-12*s,y+20*s,24*s,7*s);
+    for(let k=-2;k<=2;k++)dab(x+k*4*s,y+38*s,1.57,18*s,2,'#ffc93c');
+  };
+  const emoji=(ch,x,y,s)=>{g.font=s+'px serif';g.textAlign='center';g.fillStyle='#000';g.fillText(ch,x,y)};
+  if(motif==='flowers')flowers(W/14,['#d9533b','#fff3dc','#ef8fb0','#f2b632']);
+  if(motif==='lanterns'){[.62,.76,.9].forEach((p,i)=>lanternAt(W*p,64+i%2*30,1));lanternAt(W*.1,56,.7);flowers(W/30,['#ffd45c','#ff8a5c'])}
+  if(motif==='fireworks')[[.2,70,'#ffd45c'],[.55,54,'#ff7ab0'],[.82,100,'#7ae0ff'],[.38,130,'#fff']].forEach(([p,y,c])=>{for(let a=0;a<6.28;a+=.35)for(let r=18;r<58;r+=17)dab(W*p+Math.cos(a)*r,y+Math.sin(a)*r,a,9,4,c,1-r/90)});
+  if(motif==='moon'){circle(sx,sy,58,'rgba(255,230,160,.25)');circle(sx,sy,42,'#ffe9a8');circle(sx-12,sy-8,9,'#f0d27e');circle(sx+14,sy+14,6,'#f0d27e');for(let i=0;i<60;i++)circle(R()*W,R()*160,R()*2,'#fff')}
+  if(motif==='hearts')for(let i=0;i<16;i++)emoji(pick(['💗','🌹','💌']),R()*W,50+R()*(H-80),18+R()*20);
+  if(motif==='willow')for(let i=0;i<14;i++){const x=W*.7+R()*W*.3;for(let y=0;y<110+R()*90;y+=11)dab(x+Math.sin(y/30)*8,y,1.2,13,4,pick(['#6f9e4c','#a3c46a']))}
+  if(motif==='balloons'){for(let i=0;i<9;i++){const x=R()*W,y=40+R()*170;dab(x,y+40,1.57,40,1.5,'#fff');g.fillStyle=pick(['#ff5d8f','#ffd83d','#4aa8ff','#2bb673']);g.beginPath();g.ellipse(x,y,17,22,0,0,7);g.fill()}flowers(W/20,['#fff','#ffd83d','#ff5d8f'])}
+  if(motif==='boat'){emoji('🐉',W*.72,hz+62,56);dab(W*.72,hz+80,0,130,18,'#8a3a1f');dab(W*.72,hz+70,0,120,6,'#e8c24a');emoji('🎋',W*.12,hz+50,48)}
+  if(motif==='pumpkins'){circle(W*.2,80,34,'#ffe9a8');for(let i=0;i<14;i++)emoji(pick(['🎃','🎃','👻']),R()*W,hz+40+R()*(H-hz-60),24+R()*22)}
+  if(motif==='xmas'){
+    for(let i=0;i<200;i++)circle(R()*W,R()*H,1+R()*2.5,'rgba(255,255,255,.85)');
+    const x=W*.82;for(let k=0;k<3;k++){const y=hz-130+k*40,w=34+k*18;g.fillStyle='#14603f';g.strokeStyle='#0d3d29';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+62);g.lineTo(x-w,y+62);g.closePath();g.fill();g.stroke();for(let j=0;j<5;j++)circle(x+(R()-.5)*w*1.3,y+34+R()*22,4.5,pick(['#c4262e','#ffd45c','#7ae0ff']))}
+    g.fillStyle='#6a4326';g.fillRect(x-9,hz+12,18,26);emoji('⭐',x,hz-124,30);emoji('⛄',W*.1,hz+40,44);
+  }
+}
+function applyLook(force){
+  const fest=pv.fest||festivalOf(today());
+  const party=pv.party||wonToday().length>0;
+  const base=S.settings.style;
+  const kind=fest||(party?'party':base);
+  const key=kind+'|'+party+'|'+base;
+  if(key===look&&!force)return;
+  look=key;
+  const b=document.body, F=FEST[fest];
+  b.dataset.style=base;
+  ['--a','--b','--c','--d'].forEach(v=>b.style.removeProperty(v));
+  const pal=F||(party?{a:'#7a2a9a',b:'#e8456a',c:'#ffc233',d:'#23a37a'}:null);
+  if(pal)['a','b','c','d'].forEach(k=>b.style.setProperty('--'+k,pal[k]));
+  themeKey=fest||base;
+  paint(kind);
+  $('#playNote').textContent='现在的小伙伴是'+L().name+'。'+L().play+'；拆奖励要'+L().how+'。换界面或预览节日，玩法也会跟着换。';
+  $('meta[name=theme-color]').content=F?F.sky[0]:party?'#3a1a78':base==='vivid'?'#7b2ff7':'#2d4a8a';
+  $('#falling').innerHTML=F?Array.from({length:7},(_,i)=>`<span style="left:${(i*71)%100}%;font-size:${14+(i*7)%14}px;animation-duration:${9+(i*3)%8}s;animation-delay:-${(i*5)%13}s">${F.fall[i%F.fall.length]}</span>`).join(''):'';
+  const colors=['#ff5d8f','#ffd23f','#3bc9db','#7bd34a','#b072ff'];
+  $('#party').innerHTML=party?`<svg viewBox="0 0 400 62" preserveAspectRatio="none"><path d="M0 4Q100 34 200 8T400 6" fill="none" stroke="#fff" stroke-width="2"/>${Array.from({length:15},(_,i)=>{const x=i*27+4,y=[8,14,18,19,18,15,11,8,3,1,0,0,2,4,6][i];return`<path d="M${x} ${y}h20l-10 30z" fill="${colors[i%5]}" stroke="#2a2540" stroke-width="1"/>`}).join('')}</svg>`+
+    (innerWidth<760?[['right:4px',52,0],['right:36px',74,2],['right:68px',46,1],['right:100px',70,3]]:[['left:4px',48,0],['left:40px',90,2],['right:6px',56,1],['right:44px',104,3]]).map(([p,t,i])=>`<div class="balloon" style="${p};top:${t}px;background:${colors[i]};animation-delay:-${i}s;transform-origin:bottom;opacity:.92;scale:${innerWidth<760?.6:1}"></div>`).join(''):'';
+  const r=$('#ribbon'), text=[F?F.name:'',party?'🎉 奖励日':''].filter(Boolean).join('　');
+  r.hidden=!text; r.textContent=text;
+}
+/* ---------- 弹窗、声音 ---------- */
+const queue=[];
+function modal(html){queue.push(html);if($('#modal').hidden)nextModal()}
+function nextModal(){const h=queue.shift();$('#modal').hidden=!h;if(h){$('#modalBody').innerHTML=h;const b=$('#modalBody button');if(b)b.focus()}}
+let tt;
+function toast(t,undo){
+  const e=$('#toast');e.textContent='';e.append(Object.assign(document.createElement('span'),{textContent:t}));
+  if(undo){const b=Object.assign(document.createElement('button'),{textContent:'撤销'});b.onclick=ev=>{ev.stopPropagation();e.hidden=true;undo()};e.append(b)}
+  e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?5000:3000);
+}
+let ac;
+function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+addEventListener('pointerdown',unlockAudio);
+function chime(kind){
+  const n=kind==='win'?[523,659,784,1047,784,1047]:[880,1175,880,1175];
+  tones(n,'triangle',.35,.18);
+}
+const alertKey=i=>'dp2_al_'+today()+'_'+i.id+'_'+i.time;
+const toMin=t=>+t.slice(0,2)*60 + +t.slice(3);
+function fire(i){
+  modal(`<div class="big">⏰</div><h3>${esc(i.time)} 到了</h3><p style="font-size:20px">${esc(i.title)}</p><div class="row">${i.id==='test'?'':`<button class="btn" data-act="alertDone" data-id="${i.id}">已经完成</button>`}<button class="btn ghost" data-act="close">知道了</button></div>`);
+  chime('alarm');
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('每日计划 '+i.time,{body:i.title})}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+function checkAlarms(){
+  const now=toMin(hm(new Date()));
+  itemsFor(today()).forEach(i=>{
+    if(!i.time||isDone(today(),i.id)||store.get(alertKey(i)))return;
+    const late=now-toMin(i.time);
+    if(late>=0&&late<=10){store.set(alertKey(i),'1');fire(i)}
+  });
+}
+function openReminder(){
+  const left=itemsFor(today()).filter(i=>!isDone(today(),i.id));
+  left.forEach(i=>{if(i.time&&i.time<=hm(new Date()))store.set(alertKey(i),'1')});
+  if(!left.length)return;
+  const F=FEST[festivalOf(today())];
+  modal(`<div class="big">📌</div><h3>今天还有 ${left.length} 件事</h3>${F?`<p>${F.name}快乐，${F.greet}</p>`:''}<ul>${left.map(i=>`<li>${i.time?'<b>'+i.time+'</b>　':''}${esc(i.title)}${i.time&&i.time<hm(new Date())?' <span class="won">已过时间</span>':''}</li>`).join('')}</ul><div class="row"><button class="btn" data-act="close">开始做</button></div>`);
+}
+
+/* ---------- 渲染 ---------- */
+let view=today(), lastDay=today(), peeked=false;
+const dayName=d=>{const x=parseDay(d);return`${x.getMonth()+1}月${x.getDate()}日 星期${'日一二三四五六'[x.getDay()]}`};
+function habitStreak(id){let n=0,d=today();if(!isDone(d,id))d=addDays(d,-1);while(isDone(d,id)&&n<999){n++;d=addDays(d,-1)}return n}
+function row(i,day){
+  const done=isDone(day,i.id),late=!done&&i.time&&day===today()&&i.time<hm(new Date());
+  const meta=i.kind==='habit'?`每天重复${habitStreak(i.id)>1?'，已连续 '+habitStreak(i.id)+' 天':''}`:'只做一次';
+  return`<li class="swipe" data-id="${i.id}" data-kind="${i.kind}" ${i.time?'':'data-drag="1"'}><div class="under">继续左滑删除</div><div class="item ${done?'done':''} ${late?'late':''} ${justId===i.id?'just':''}"><button class="tick" data-act="tick" data-id="${i.id}" data-day="${day}" ${day>today()?'disabled':''} aria-pressed="${done}" aria-label="完成 ${esc(i.title)}">${done?'✓':''}</button>${i.time?`<span class="time">${i.time}</span>`:''}<span class="t" data-act="edit" data-id="${i.id}" data-kind="${i.kind}" tabindex="0" role="button"><b>${esc(i.title)}</b><small>${late?'时间过了，还没做':meta}</small></span>${done?`<span class="stamp">${L().stamp}</span>`:''}${!done&&day===today()?`<button class="mini" data-act="focus" data-id="${i.id}" data-title="${esc(i.title)}" aria-label="专注计时 ${esc(i.title)}">⏱️</button>`:''}<button class="del" data-act="del" data-id="${i.id}" data-kind="${i.kind}" aria-label="删除 ${esc(i.title)}">×</button></div></li>`;
+}
+function renderLists(){
+  if(busy)return;
+  const it=itemsFor(view),card=(t,a,empty)=>`<div class="card"><h2>${t}<small>${a.filter(i=>isDone(view,i.id)).length}/${a.length}</small></h2><ul>${a.length?a.map(i=>row(i,view)).join(''):`<li class="empty">${empty}</li>`}</ul></div>`;
+  let h='';
+  if(it.length&&!store.get('dp2_hint'))h+=`<div class="card hint"><span><b>小提示：</b>手机上向左滑事项可以删除（删错点“撤销”），长按没定时间的事项可拖动排序，点文字可修改，⏱️ 开始专注。</span><button class="btn small alt" data-act="hintOk">知道了</button></div>`;
+  const old=view===today()?S.todos.filter(t=>!t.del&&t.date<today()&&!isDone(t.date,t.id)):[];
+  if(old.length)h+=`<div class="card"><h2>之前没做完的</h2><ul>${old.map(t=>`<li class="item"><span class="t"><b>${esc(t.title)}</b><small>原定 ${dayName(t.date)}</small></span><button class="btn small alt" data-act="move" data-id="${t.id}">挪到今天</button><button class="del" data-act="del" data-id="${t.id}" data-kind="todo" aria-label="删除">×</button></li>`).join('')}</ul></div>`;
+  h+=card('时间日程',it.filter(i=>i.time),'还没有定时间的事');
+  h+=card('每日打卡',it.filter(i=>!i.time&&i.kind==='habit'),'在下面添加每天都要做的事');
+  h+=card('临时待办',it.filter(i=>!i.time&&i.kind==='todo'),'这一天没有临时待办');
+  $('#lists').innerHTML=h;
+  if(!peeked&&!store.get('dp2_hint')&&matchMedia('(hover:none)').matches){const li=$('#lists li.swipe');if(li){peeked=true;li.classList.add('peek')}}
+  $('#dayLabel').textContent=view===today()?'今天':dayName(view);
+}
+function renderHead(){
+  const t=today(),s=dayStat(t),F=FEST[pv.fest||festivalOf(t)];
+  $('#title').textContent=dayName(t);
+  const state=!s.total?'先添加今天要做的事':s.done===s.total?'今天全部完成了':`还差 ${s.total-s.done} 件，已完成 ${s.done} 件`;
+  $('#sub').textContent=(F?F.greet+'。':'')+state;
+  $('#bar').style.width=(s.total?s.done/s.total*100:0)+'%';
+}
+function renderRewards(){
+  const t=today(),a=S.rewards.filter(r=>!r.del).sort((x,y)=>y.end.localeCompare(x.end));
+  $('#rewardList').innerHTML=a.length?a.map(r=>{
+    const p=progress(r);
+    const state=r.claimed?'已兑现':r.unlockedOn?'<span class="won">已达成，快去兑现</span>':t<r.start?'还没开始':t>r.end?'这次没达成':p.missed?`进行中，有 ${p.missed} 天没做完`:'进行中';
+    return`<li class="reward"><span class="ico">${esc(r.ico)}</span><div class="info"><b>${esc(r.name)}</b>${r.start.slice(5)} 到 ${r.end.slice(5)}，${r.rule==='count'?'累计完成 '+(+r.count)+' 次':'每天全部完成'}${r.from||r.to?`，限 ${r.from||'00:00'}–${r.to||'23:59'} 打卡`:''}<div class="meter"><i style="width:${r.unlockedOn?100:p.cur/p.max*100}%"></i></div>${state}（${p.cur}/${p.max} ${p.unit}）</div>${r.unlockedOn&&!r.claimed?(r.opened?`<button class="btn small alt" data-act="claim" data-id="${r.id}">兑现</button>`:`<button class="btn small alt" data-act="open" data-id="${r.id}">拆开</button>`):''}<button class="del" data-act="delReward" data-id="${r.id}" aria-label="删除奖励">×</button></li>`;
+  }).join(''):'<li class="empty">还没有奖励。在下面给自己定一个吧。</li>';
+}
+function renderStats(){
+  const t=today(),days=Array.from({length:30},(_,i)=>{const d=addDays(t,i-29);return{d,...dayStat(d)}});
+  const first=[...S.habits.map(h=>h.created),...S.todos.map(x=>x.date)].sort()[0]||t;
+  let streak=0;
+  for(let d=t,i=0;d>=first&&i<999;d=addDays(d,-1),i++){const s=dayStat(d);if(!s.total)continue;if(s.done===s.total)streak++;else if(d!==t)break}
+  const week=days.slice(-7),sum=(a,k)=>a.reduce((n,x)=>n+x[k],0);
+  const rate=sum(week,'total')?Math.round(sum(week,'done')/sum(week,'total')*100):0;
+  const all=totalDone(),stg=stageOf(all),nxt=STAGES[stg+1];
+  $('#statsBox').innerHTML=`<div class="card growth">${petNow()}<div style="flex:1"><h2>${L().name}</h2><b>${STAGES[stg][1]}</b><div class="meter"><i style="width:${nxt?(all-STAGES[stg][0])/(nxt[0]-STAGES[stg][0])*100:100}%"></i></div><small>${nxt?`再打卡 ${nxt[0]-all} 次长成${nxt[1]}`:'已经长到最大啦'}</small></div></div><div class="card nums"><div><b>${streak}</b><span>连续全勤天数</span></div><div><b>${rate}%</b><span>近 7 天完成率</span></div><div><b>${all}</b><span>累计打卡次数</span></div></div>
+  <div class="card"><h2>最近 7 天</h2><div class="bars">${week.map(x=>{const p=x.total?Math.round(x.done/x.total*100):0;return`<div><span>${x.done}/${x.total}</span><i style="height:${p*.75}%"></i><span>${x.d.slice(5)}</span></div>`}).join('')}</div></div>
+  <div class="card"><h2>最近 30 天<small>颜色越深完成得越多</small></h2><div class="heat">${days.map(x=>`<i style="--p:${x.total?Math.round(x.done/x.total*100):0}%" title="${x.d} ${x.done}/${x.total}"></i>`).join('')}</div></div>`;
+}
+function render(){
+  updateRewards();applyLook();renderPet();renderHead();renderLists();renderRewards();renderStats();
+  $$('[data-act=style]').forEach(b=>b.classList.toggle('alt',b.dataset.v===S.settings.style));
+}
+function changed(){save();render();announceRewards()}
+
+/* ---------- 日历导出 ---------- */
+function exportICS(){
+  const t=today(),esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\r?\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
+  const ev=(id,title,day,time,daily)=>['BEGIN:VEVENT','UID:'+id+'@daily-plan','DTSTAMP:'+stamp,'DTSTART:'+day.replace(/-/g,'')+'T'+time.replace(':','')+'00','DURATION:PT15M',...(daily?['RRULE:FREQ=DAILY']:[]),'SUMMARY:'+esc2(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
+  let body=[];
+  S.habits.filter(h=>!h.delOn&&h.time).forEach(h=>body.push(...ev(h.id,h.title,t,h.time,true)));
+  S.todos.filter(x=>!x.del&&x.time&&x.date>=t&&!isDone(x.date,x.id)).forEach(x=>body.push(...ev(x.id,x.title,x.date,x.time,false)));
+  const sum=$('#icsTime').value;if(sum)body.push(...ev('summary','看看今天的每日计划',t,sum,true));
+  if(!body.length)return toast('没有带时间的事项可以导出');
+  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//daily-plan//CN',...body,'END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));a.download='daily-plan.ics';document.body.appendChild(a);a.click();a.remove();
+  toast('日历文件已导出');
+}
+
+/* ---------- 同步 ---------- */
+const API='https://gitee.com/api/v5/gists', FILE='daily-plan.json';
+let syncTimer, syncing=false, again=false;
+const cfg=()=>{try{return JSON.parse(store.get('dp2_sync'))}catch(e){return null}};
+const syncMsg=t=>$('#syncState').textContent=t;
+function queueSync(){if(!cfg())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,2500)}
+async function api(url,opt){
+  const r=await fetch(url,opt);
+  if(!r.ok)throw new Error(r.status===401?'令牌无效或已过期':r.status===403?'没有权限，请检查令牌是否勾选 gists':'Gitee 返回错误 '+r.status);
+  return r.json();
+}
+async function syncNow(){
+  const c=cfg(); if(!c)return syncMsg('还没开启自动同步');
+  if(syncing){again=true;return}
+  syncing=true;syncMsg('正在同步…');
+  try{
+    const q='access_token='+encodeURIComponent(c.token);
+    if(!c.gist){
+      const list=await api(`${API}?${q}&per_page=100`);
+      const hit=list.find(g=>g.files&&g.files[FILE]);if(hit)c.gist=hit.id;
+    }
+    let remoteText='';
+    if(c.gist){
+      const g=await api(`${API}/${c.gist}?${q}&_=${Date.now()}`);
+      remoteText=(g.files[FILE]||{}).content||'';
+      if(remoteText){S=merge(S,clean(JSON.parse(remoteText)));save(false)}
+    }
+    const text=JSON.stringify(merge(S,blank()));
+    if(text!==remoteText){
+      const g=await api(c.gist?`${API}/${c.gist}`:API,{method:c.gist?'PATCH':'POST',headers:{'Content-Type':'application/json;charset=UTF-8'},body:JSON.stringify({access_token:c.token,description:'每日计划同步数据',public:false,files:{[FILE]:{content:text}}})});
+      c.gist=g.id;
+    }
+    store.set('dp2_sync',JSON.stringify(c));
+    syncMsg('已同步，'+hm(new Date()));
+    render();announceRewards();
+  }catch(e){
+    syncMsg('同步失败：'+(e instanceof TypeError?'连不上 Gitee，请检查网络。一直失败的话请用下面的同步码':e.message));
+  }
+  syncing=false;if(again){again=false;queueSync()}
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',async e=>{
+  const tab=e.target.closest('[data-tab]');
+  if(tab){$$('nav button').forEach(b=>b.classList.toggle('on',b===tab));['today','reward','stats','set'].forEach(n=>$('#tab-'+n).hidden=n!==tab.dataset.tab);return}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const {act,id,day}=el.dataset, now=Date.now();
+  if(act==='tick'){const b=el.getBoundingClientRect();setCheck(day,id,!isDone(day,id),b.left+b.width/2,b.top+b.height/2)}
+  else if(act==='del')removeItem(id,el.dataset.kind);
+  else if(act==='move'){const t=S.todos.find(x=>x.id===id);t.date=today();t.u=now;changed()}
+  else if(act==='prev'){view=addDays(view,-1);$('#fDate').value=view;renderLists()}
+  else if(act==='next'){view=addDays(view,1);$('#fDate').value=view;renderLists()}
+  else if(act==='claim'){claim(id);confetti()}
+  else if(act==='delReward'){const r=S.rewards.find(x=>x.id===id);r.del=true;r.u=now;changed();toast('已删除奖励',()=>{const t=S.rewards.find(x=>x.id===id);t.del=false;t.u=Date.now();changed()})}
+  else if(act==='style'){S.settings={style:el.dataset.v,styleU:now};changed()}
+  else if(act==='close')nextModal();
+  else if(act==='alertDone'){nextModal();setCheck(today(),id,true)}
+  else if(act==='testAlert'){unlockAudio();setTimeout(()=>fire({id:'test',time:hm(new Date()),title:'这是一条测试提醒'}),60)}
+  else if(act==='notify'){
+    if(!window.Notification)return toast('这个浏览器不支持系统通知');
+    const p=await Notification.requestPermission();toast(p==='granted'?'系统通知已开启':'没有获得通知权限');
+  }
+  else if(act==='ics')exportICS();
+  else if(act==='syncOn'){const token=$('#sToken').value.trim();if(!token)return syncMsg('请先粘贴令牌');store.set('dp2_sync',JSON.stringify({token}));syncNow()}
+  else if(act==='syncNow')syncNow();
+  else if(act==='syncOff'){store.del('dp2_sync');$('#sToken').value='';syncMsg('自动同步已关闭')}
+  else if(act==='makeCode'){const box=$('#code');box.value=JSON.stringify(S);box.select();try{await navigator.clipboard.writeText(box.value);toast('同步码已复制')}catch(x){toast('请手动复制框里的内容')}}
+  else if(act==='useCode'){
+    try{const o=JSON.parse($('#code').value.trim());if(!Array.isArray(o.habits))throw 0;S=merge(S,clean(o));$('#code').value='';changed();toast('合并完成')}
+    catch(x){toast('同步码不完整，请重新复制全部内容')}
+  }
+  else playAct(act,el);
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.t[data-act]')){e.preventDefault();e.target.click()}});
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#fTitle').value.trim();if(!title)return;
+  const time=$('#fTime').value,item={id:uid(),title,time,u:Date.now()};
+  if($('#fType').value==='habit')S.habits.push({...item,created:today()});
+  else S.todos.push({...item,date:$('#fDate').value||view});
+  if(time&&time<hm(new Date()))store.set(alertKey(item),'1');
+  $('#fTitle').value='';$('#fTime').value='';changed();toast('已添加');
+});
+$('#rewardForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const start=$('#rStart').value,end=$('#rEnd').value,from=$('#rFrom').value,to=$('#rTo').value;
+  if(end<start)return toast('结束日期不能早于开始日期');
+  if(end<today())return toast('结束日期不能早于今天');
+  if(from&&to&&to<from)return toast('结束时间不能早于开始时间');
+  const days=(parseDay(end)-parseDay(start))/864e5;if(days>365)return toast('时间段最长一年');
+  S.rewards.push({id:uid(),name:$('#rName').value.trim(),ico:$('#rIco').value,start,end,from,to,rule:$('#rRule').value,count:Math.max(1,+$('#rCount').value||1),unlockedOn:'',claimed:false,u:Date.now()});
+  $('#rName').value='';changed();toast('奖励已保存');
+});
+const syncType=()=>$('#fDateBox').hidden=$('#fType').value==='habit';
+$('#fType').addEventListener('change',syncType);
+$('#rRule').addEventListener('change',e=>$('#rCountBox').hidden=e.target.value!=='count');
+$('#pvFest').innerHTML='<option value="">不预览</option>'+Object.entries(FEST).map(([k,f])=>`<option value="${k}">${f.name}</option>`).join('');
+$('#pvFest').addEventListener('change',e=>{pv.fest=e.target.value;render()});
+$('#pvParty').addEventListener('change',e=>{pv.party=e.target.checked;render();if(pv.party)confetti()});
+$('#sSound').checked=!store.get('dp2_mute');
+$('#sSound').addEventListener('change',e=>e.target.checked?store.del('dp2_mute'):store.set('dp2_mute','1'));
+
+/* ========== 各界面的个性：小伙伴、印章、点背景的玩法、拆奖励方式、音色 ========== */
+const SND={soft:{w:'sine',pat:[0,4,7],base:523},pop:{w:'square',pat:[0,12],base:392},bell:{w:'triangle',pat:[0,7,12],base:659},spooky:{w:'sawtooth',pat:[0,3,6],base:294}};
+const LOOKS={
+ oil:{pet:'cat',name:'颜料猫',stamp:'画好',tap:'paint',marks:['#d9533b','#f2b632','#fff3dc','#2d4a8a'],snd:SND.soft,open:'scratch',box:'🎨',how:'用手指把颜料刮开',play:'点背景添一笔颜料，点太阳看看',praise:['这一笔画得漂亮','又添了一抹颜色','喵，干得好','今天的画越来越完整了'],idle:'要不要先挑一件最小的？'},
+ vivid:{pet:'bot',name:'蹦蹦机器人',stamp:'GET',tap:'bounce',marks:['#ffd000','#00c2a8','#ff3d7f','#7b2ff7'],snd:SND.pop,open:'tap',box:'🎈',how:'连点 5 下把气球戳破',play:'点背景丢出弹跳积木',praise:['漂亮！连击走起','能量加满','这速度可以','继续冲'],idle:'点一个勾，我就蹦给你看'},
+ newyear:{pet:'star',name:'新年星',stamp:'新',tap:'firework',snd:SND.bell,open:'tap',box:'🎆',how:'连点 5 下点燃礼花',play:'点背景放烟花',praise:['新的一年开了个好头','闪闪发光'],idle:'第一件事做什么？'},
+ cny:{pet:'lion',name:'小醒狮',stamp:'福',tap:'firework',snd:SND.bell,open:'swipe',box:'🧧',how:'按住红包向上滑拆开',play:'点背景放鞭炮烟花',marks:['#ffd45c','#ff5a36','#fff2c0'],praise:['福气到','舞一个给你看','红红火火'],idle:'做完一件，讨个彩头'},
+ lantern:{pet:'lamp',name:'灯笼团子',stamp:'圆',tap:'rise',emo:['🏮'],snd:SND.bell,open:'hold',box:'🏮',how:'长按把花灯点亮',play:'点背景放花灯',praise:['又亮了一盏','圆圆满满'],idle:'我等着你点灯呢'},
+ valentine:{pet:'heart',name:'心心',stamp:'爱',tap:'rise',emo:['💗','💕'],snd:SND.soft,open:'hold',box:'💌',how:'长按打开这封信',play:'点背景冒爱心',praise:['喜欢认真的你','对自己真好'],idle:'先照顾好自己'},
+ qingming:{pet:'sprout',name:'柳芽芽',stamp:'青',tap:'fall',emo:['🍃','🌱'],snd:SND.soft,open:'swipe',box:'🪁',how:'向上滑把风筝放起来',play:'点背景落柳叶',praise:['又长高一点','春风正好'],idle:'慢慢来就好'},
+ labor:{pet:'bee',name:'勤勤蜂',stamp:'勤',tap:'burst',emo:['🌼','🌸'],snd:SND.pop,open:'tap',box:'🧰',how:'敲 5 下打开工具箱',play:'点背景开花',praise:['嗡嗡，真勤快','采到一朵花蜜'],idle:'开工啦'},
+ child:{pet:'candy',name:'糖豆豆',stamp:'棒',tap:'bounce',emo:['🍬','🍭','⭐'],snd:SND.pop,open:'tap',box:'🎁',how:'拍 5 下打开惊喜',play:'点背景掉糖果',praise:['超级棒','奖你一颗糖'],idle:'陪我玩，也陪我做事'},
+ duanwu:{pet:'zongzi',name:'小粽子',stamp:'安',tap:'ripple',emo:['💧'],snd:SND.soft,open:'swipe',box:'🎋',how:'向上滑剥开粽叶',play:'点背景起水波',praise:['划得好','又过一个桥洞'],idle:'龙舟等着出发呢'},
+ qixi:{pet:'magpie',name:'小喜鹊',stamp:'星',tap:'rise',emo:['⭐','✨'],snd:SND.bell,open:'swipe',box:'🌠',how:'向上滑划出一道流星',play:'点背景升起星星',praise:['鹊桥又多一块','喳喳，好消息'],idle:'帮我搭鹊桥吧'},
+ midautumn:{pet:'rabbit',name:'玉兔',stamp:'圆',tap:'rise',emo:['✨','🌕'],snd:SND.bell,open:'hold',box:'🥮',how:'长按切开月饼',play:'点背景升起月光',praise:['月亮更圆了','捣药都没你认真'],idle:'陪我赏会儿月，再做一件'},
+ national:{pet:'spark',name:'小礼花',stamp:'庆',tap:'firework',snd:SND.bell,open:'tap',box:'🎊',how:'连点 5 下拉响礼炮',play:'点背景放礼花',praise:['砰！好样的','假期也不掉线'],idle:'放假也动一动'},
+ chongyang:{pet:'mum',name:'小菊',stamp:'高',tap:'burst',emo:['🌼','🍁'],snd:SND.soft,open:'swipe',box:'⛰️',how:'向上滑登上山顶',play:'点背景撒菊花',praise:['又登一阶','风景更好了'],idle:'一步一步往上走'},
+ halloween:{pet:'pumpkin',name:'南瓜头',stamp:'糖',tap:'fly',emo:['👻','🦇'],snd:SND.spooky,open:'tap',box:'🎃',how:'敲 5 下南瓜要糖',play:'点背景放出小幽灵',praise:['嘿嘿，给你糖','吓不倒你呀'],idle:'不做事我可要捣蛋了'},
+ dongzhi:{pet:'dumpling',name:'小饺子',stamp:'暖',tap:'fall',emo:['❄️','🥟'],snd:SND.soft,open:'hold',box:'🍲',how:'长按等饺子煮熟',play:'点背景下雪',praise:['热乎乎的成就感','暖起来了'],idle:'动一动就不冷了'},
+ christmas:{pet:'snowman',name:'小雪人',stamp:'礼',tap:'fall',emo:['❄️','🎁','🔔'],snd:SND.bell,open:'hold',box:'🎁',how:'长按解开丝带',play:'点背景下礼物雪',praise:['叮叮当，完成一个','礼物清单记上你了'],idle:'做完才能拆礼物哦'}
+};
+let themeKey='oil';
+const L=()=>LOOKS[themeKey]||LOOKS.oil;
+const marks=()=>L().marks||['#ffd45c','#ff7ab0','#7ae0ff','#9be36a','#fff'];
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 粒子 ---------- */
+const FX=[];let fxOn=false;
+function emit(o){
+  if(calm())return;
+  FX.push(Object.assign({vx:0,vy:0,g:0,age:0,life:55,size:7,rot:0,vr:0,shape:'dot',color:'#fff'},o));
+  if(!fxOn){fxOn=true;requestAnimationFrame(fxStep)}
+}
+function fxStep(){
+  const cv=$('#confetti'),g=cv.getContext('2d');
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+  g.clearRect(0,0,cv.width,cv.height);
+  for(let i=FX.length-1;i>=0;i--){
+    const p=FX[i];p.age++;
+    if(p.age<0)continue;
+    if(p.age>p.life){FX.splice(i,1);continue}
+    p.vy+=p.g;p.x+=p.vx+(p.wave?Math.sin(p.age/7)*2:0);p.y+=p.vy;p.rot+=p.vr;
+    if(p.bounce&&p.y>cv.height-14&&p.vy>0){p.y=cv.height-14;p.vy*=-.68}
+    g.save();g.globalAlpha=Math.min(1,(p.life-p.age)/18);g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=g.strokeStyle=p.color;
+    const s=p.size;
+    if(p.shape==='emoji'){g.font=s*2.6+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(p.ch,0,0)}
+    else if(p.shape==='ring'){g.lineWidth=3;g.beginPath();g.ellipse(0,0,p.age*s*.45,p.age*s*.22,0,0,7);g.stroke()}
+    else if(p.shape==='rect')g.fillRect(-s/2,-s*.7,s,s*1.4);
+    else if(p.shape==='tri'){g.beginPath();g.moveTo(0,-s);g.lineTo(s,s);g.lineTo(-s,s);g.fill()}
+    else if(p.shape==='star'){g.beginPath();for(let k=0;k<10;k++){const r=k%2?s*.45:s,a=k*Math.PI/5-1.57;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill()}
+    else{g.beginPath();g.arc(0,0,s*.7,0,7);g.fill()}
+    g.restore();
+  }
+  if(FX.length)requestAnimationFrame(fxStep);else{fxOn=false;g.clearRect(0,0,cv.width,cv.height)}
+}
+function burst(x,y,n=16,power=5){
+  const shapes=themeKey==='oil'?['dot']:themeKey==='vivid'?['rect','tri','dot']:['star','rect','dot'];
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=1+Math.random()*power;
+    emit({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,g:.18,shape:i%3?rand(shapes):'star',color:rand(marks()),size:4+Math.random()*5,vr:(Math.random()-.5)*.3,life:38+Math.random()*18})}
+}
+function confetti(){burst(innerWidth/2,innerHeight*.45,50,9)}
+function playTap(x,y){
+  const T=L(),emo=T.emo||['✨'];
+  if(T.tap==='paint'){
+    const g=$('#scene').getContext('2d'),col=rand(T.marks);
+    g.lineCap='round';g.strokeStyle=col;
+    for(let i=0;i<9;i++){const a=Math.random()*6.28,r=Math.random()*20,cx=x+Math.cos(a)*r,cy=y+Math.sin(a)*r;g.globalAlpha=.85;g.lineWidth=7+Math.random()*7;g.beginPath();g.moveTo(cx-10,cy+3);g.quadraticCurveTo(cx,cy-7,cx+11,cy);g.stroke()}
+    g.globalAlpha=1;
+    for(let i=0;i<5;i++)emit({x,y,vx:(Math.random()-.5)*6,vy:-Math.random()*4,g:.3,color:col,life:26,size:5});
+  }
+  else if(T.tap==='bounce')for(let i=0;i<5;i++)emit(T.emo?{x,y,vx:(Math.random()-.5)*7,vy:-4-Math.random()*4,g:.45,bounce:1,shape:'emoji',ch:rand(emo),size:8,life:90}:{x,y,vx:(Math.random()-.5)*7,vy:-4-Math.random()*4,g:.45,bounce:1,shape:rand(['rect','tri','dot']),color:rand(T.marks),size:10,vr:.1,life:90});
+  else if(T.tap==='firework'){for(const [dx,dy,d] of [[0,0,0],[46,-34,-12]])for(let i=0;i<20;i++){const a=i/20*6.28;emit({x:x+dx,y:y+dy,vx:Math.cos(a)*4,vy:Math.sin(a)*4,g:.07,age:d,shape:'star',color:rand(marks()),size:5,life:34})}}
+  else if(T.tap==='ripple')for(let i=0;i<3;i++){emit({x,y,shape:'ring',color:'#fff',size:7,age:-i*9,life:36});emit({x,y,vx:(i-1)*2,vy:-5,g:.35,shape:'emoji',ch:rand(emo),size:6,life:30})}
+  else for(let i=0;i<5;i++){
+    const o={x:x+(Math.random()-.5)*40,y,shape:'emoji',ch:rand(emo),size:7+Math.random()*4,life:70};
+    if(T.tap==='rise')Object.assign(o,{vy:-1.4-Math.random(),wave:1,life:90});
+    else if(T.tap==='fall')Object.assign(o,{y:y-40,vy:1.4+Math.random(),wave:1});
+    else if(T.tap==='fly')Object.assign(o,{vx:(Math.random()<.5?-1:1)*(2+Math.random()*2),vy:-1,wave:1});
+    else Object.assign(o,{vx:(Math.random()-.5)*7,vy:-2-Math.random()*4,g:.2,vr:.08,life:45});
+    emit(o);
+  }
+  tones([T.snd.base*Math.pow(2,Math.floor(Math.random()*5)*2/12)],T.snd.w,.09);
+}
+
+/* ---------- 声音 ---------- */
+function tones(freqs,wave='triangle',vol=.3,step=.11){
+  if(store.get('dp2_mute')||!ac)return;
+  const v0=wave==='square'||wave==='sawtooth'?vol*.35:vol;
+  freqs.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*step;o.type=wave;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(v0,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.3)});
+}
+let combo=0,comboAt=0;
+function doneSound(){
+  combo=Date.now()-comboAt<60000?Math.min(combo+1,7):0;comboAt=Date.now();
+  const s=L().snd;tones(s.pat.map(n=>s.base*Math.pow(2,(n+combo*2)/12)),s.w);
+}
+
+/* ---------- 小伙伴（也是会长大的宠物） ---------- */
+const STAGES=[[0,'小不点'],[10,'学步期'],[30,'少年期'],[70,'大个子'],[150,'传说级']];
+const totalDone=()=>Object.entries(S.checks).filter(([k,c])=>c.done&&!k.endsWith('|test')).length;
+const stageOf=n=>STAGES.reduce((a,s,i)=>n>=s[0]?i:a,0);
+function petSVG(kind,stage,hat){
+  const K='stroke="#2a2540" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const P=(d,f)=>`<path d="${d}" fill="${f}" ${K}/>`, C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${K}/>`, E=(x,y,a,b,f,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${K} transform="rotate(${t} ${x} ${y})"/>`;
+  const ring=(n,r,s,f)=>Array.from({length:n},(_,i)=>C(50+Math.cos(i/n*6.28)*r,62+Math.sin(i/n*6.28)*r,s,f)).join('');
+  const B={
+    cat:()=>P('M78 80q20-2 14-24','none')+P('M20 52L22 18 42 34zM80 52L78 18 58 34z','#f2a13c')+E(50,62,34,32,'#f2a13c')+'<path d="M32 36q8-6 14-2" stroke="#2d4a8a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M62 88q10-2 14-10" stroke="#d9533b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M12 62l14 2M13 72l13-3M88 62l-14 2M87 72l-13-3" stroke="#2a2540" stroke-width="2"/>',
+    bot:()=>P('M50 32V16','none')+C(50,13,7,'#ffd000')+'<rect x="16" y="30" width="68" height="60" rx="20" fill="#7b2ff7" '+K+'/><rect x="24" y="42" width="52" height="38" rx="14" fill="#c9fff4" '+K+'/>'+P('M30 90v10M70 90v10','none')+C(14,60,6,'#ff3d7f')+C(86,60,6,'#ff3d7f'),
+    star:()=>P('M50 12l13 27 30 4-22 21 6 31-27-15-27 15 6-31L7 43l30-4z','#ffd45c'),
+    lion:()=>ring(11,33,11,'#ffc93c')+C(50,62,31,'#e4322b')+C(50,38,5,'#ffe9a8'),
+    lamp:()=>P('M50 8v18','none')+E(50,60,36,31,'#e4322b')+P('M34 30h32v-8H34zM34 90h32v8H34z','#ffc93c')+P('M44 98v10M50 98v11M56 98v10','none'),
+    heart:()=>P('M50 96C-6 62 12 18 36 24q10 3 14 13 4-10 14-13c24-6 42 38-14 72z','#ff8fb0'),
+    sprout:()=>E(34,20,16,9,'#6f9e4c',30)+E(66,20,16,9,'#8fbf5a',-30)+P('M50 38V24','none')+P('M50 30C28 40 16 58 18 70a32 28 0 0 0 64 0C84 58 72 40 50 30z','#c8e89a'),
+    bee:()=>E(24,38,17,12,'#e8f6ff',30)+E(76,38,17,12,'#e8f6ff',-30)+E(50,62,33,31,'#ffd23f')+'<path d="M24 82q26 12 52 0M21 42q29-12 58 0" stroke="#2a2540" stroke-width="7" fill="none"/>',
+    candy:()=>P('M22 62L2 46v32zM78 62l20-16v32z','#ffd83d')+C(50,62,31,'#ff5d8f')+'<path d="M30 42q20-12 40 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    zongzi:()=>P('M50 14q6 0 40 70 2 12-12 12H22q-14 0-12-12Q44 14 50 14z','#5fa35a')+'<path d="M24 56l56 28M76 56L20 84" stroke="#e8c24a" stroke-width="4"/>'+C(50,64,20,'#f6f1d8'),
+    magpie:()=>P('M76 76l22 14-26 2z','#26386e')+E(50,60,33,33,'#26386e')+E(50,70,22,21,'#fff')+P('M42 20l8 8 8-10','none'),
+    rabbit:()=>E(37,24,9,23,'#fff',-8)+E(63,24,9,23,'#fff',8)+'<path d="M37 12v22M63 12v22" stroke="#ffb7c8" stroke-width="5" stroke-linecap="round"/>'+E(50,66,33,30,'#fff'),
+    spark:()=>'<path d="M50 12v12M50 100v10M6 62h10M84 62h10M19 31l8 8M81 31l-8 8M19 93l8-8M81 93l-8-8" stroke="#ffd45c" stroke-width="6" stroke-linecap="round"/>'+C(50,62,29,'#ff6a4a'),
+    mum:()=>ring(12,31,11,'#f6a52c')+C(50,62,29,'#ffe27a'),
+    pumpkin:()=>P('M46 32q0-14 12-18l5 6q-8 3-7 12z','#4f9a3a')+E(50,64,40,31,'#f07a14')+'<ellipse cx="50" cy="64" rx="20" ry="31" fill="none" stroke="#c45a08" stroke-width="3"/>',
+    dumpling:()=>P('M8 78C10 20 90 20 92 78q2 16-42 16T8 78z','#fff3da')+'<path d="M24 42l7 8M38 33l4 10M52 30v11M66 34l-5 9M78 43l-7 8" stroke="#2a2540" stroke-width="2.5" stroke-linecap="round"/>',
+    snowman:()=>C(50,80,28,'#fff')+C(50,48,24,'#fff')+P('M30 66q20 10 40 0l-2 10q-18 8-36 0z','#c4262e')+P('M33 24h34M39 24V8h22v16z','#14603f')
+  };
+  const fy={snowman:46,bot:60,zongzi:62}[kind]||60;
+  const face=`<g class="eyes"><circle cx="40" cy="${fy}" r="4" fill="#2a2540"/><circle cx="60" cy="${fy}" r="4" fill="#2a2540"/></g><path d="M44 ${fy+10}q6 7 12 0" stroke="#2a2540" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="${fy+9}" r="4.5" fill="#ff7a8a" opacity=".55"/><circle cx="68" cy="${fy+9}" r="4.5" fill="#ff7a8a" opacity=".55"/>`;
+  let extra='';
+  if(stage>=1)extra+=P('M50 93l-14-6v13zM50 93l14-6v13z','#3bc9db')+C(50,93,4,'#fff');
+  if(stage>=2)extra+='<path d="M8 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM93 90l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd23f" stroke="#2a2540" stroke-width="1.5"/>';
+  if(stage>=4)extra+='<ellipse cx="50" cy="8" rx="22" ry="6" fill="none" stroke="#ffd23f" stroke-width="4"/>';
+  if(hat)extra+=P('M62 32L82 2l8 34z','#ff5d8f')+C(82,3,5,'#ffd23f');
+  else if(stage>=3)extra+=P('M34 28V10l9 9 7-13 7 13 9-9v18z','#ffd23f');
+  return`<svg viewBox="-4 -4 108 118" aria-hidden="true">${(B[kind]||B.cat)()}${face}${extra}</svg>`;
+}
+const petNow=()=>petSVG(L().pet,stageOf(totalDone()),pv.party||wonToday().length>0);
+let petHtml='';
+function renderPet(){
+  const n=totalDone(),h=petNow();
+  if(h!==petHtml){petHtml=h;$('#pet').innerHTML=h}
+  $('#pet').style.width=64+stageOf(n)*6+'px';
+  $('#pet').setAttribute('aria-label',L().name+'，点它说话');
+}
+let bt;
+function say(t){const b=$('#bubble');b.textContent=t;b.hidden=false;clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,3200)}
+function petJump(){const p=$('#pet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump')}
+function growthText(){
+  const n=totalDone(),i=stageOf(n),next=STAGES[i+1];
+  return`${L().name}，${STAGES[i][1]}。`+(next?`再打卡 ${next[0]-n} 次长大`:'已经长到最大啦');
+}
+
+/* ---------- 打卡与撤销 ---------- */
+let justId='';
+function setCheck(day,id,done,x,y){
+  const k=day+'|'+id,prev=S.checks[k]&&{...S.checks[k]},now=Date.now(),before=stageOf(totalDone());
+  S.checks[k]={done,at:now,w:done?now:0};
+  if(done){justId=id;doneSound();burst(x??innerWidth/2,y??innerHeight/2)}
+  changed();justId='';
+  const undo=()=>{S.checks[k]={done:!!(prev&&prev.done),at:Date.now(),w:prev?(prev.w||prev.at):0};changed()};
+  toast(done?'已打卡':'已取消打卡',undo);
+  if(done){
+    petJump();const s=dayStat(day);
+    if(stageOf(totalDone())>before)say('我长大啦！现在是'+STAGES[stageOf(totalDone())][1]);
+    else if(day===today()&&s.done===s.total){say('今天全部完成了，太厉害了');confetti()}
+    else say(rand(L().praise));
+  }
+}
+function removeItem(id,kind){
+  const find=()=>(kind==='habit'?S.habits:S.todos).find(x=>x.id===id),it=find();
+  if(!it)return;
+  if(kind==='habit')it.delOn=today();else it.del=true;
+  it.u=Date.now();changed();
+  toast(`已删除“${it.title}”`,()=>{const t=find();if(!t)return;if(kind==='habit')delete t.delOn;else t.del=false;t.u=Date.now();changed()});
+}
+function editItem(id,kind){
+  const it=(kind==='habit'?S.habits:S.todos).find(x=>x.id===id);if(!it)return;
+  modal(`<form id="editForm" data-id="${id}" data-kind="${kind}" style="text-align:left"><h3>修改${kind==='habit'?'固定打卡':'待办'}</h3><label for="eTitle">内容</label><input id="eTitle" maxlength="60" required value="${esc(it.title)}"><div class="row"><div><label for="eTime">时间（可清空）</label><input type="time" id="eTime" value="${it.time}"></div>${kind==='todo'?`<div><label for="eDate">日期</label><input type="date" id="eDate" required value="${it.date}"></div>`:''}</div><div class="row"><button class="btn">保存修改</button><button type="button" class="btn ghost" data-act="close">取消</button><button type="button" class="btn ghost" data-act="editDel" data-id="${id}" data-kind="${kind}">删除</button></div></form>`);
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='editForm')return;
+  e.preventDefault();
+  const {id,kind}=e.target.dataset,it=(kind==='habit'?S.habits:S.todos).find(x=>x.id===id),title=$('#eTitle').value.trim();
+  if(!it||!title)return;
+  it.title=title;it.time=$('#eTime').value;if(kind==='todo')it.date=$('#eDate').value;it.u=Date.now();
+  if(it.time&&it.time<hm(new Date()))store.set(alertKey(it),'1');
+  nextModal();changed();toast('已保存修改');
+});
+
+/* ---------- 左滑删除、长按排序 ---------- */
+let busy=false,noClick=0,G=null;
+function gStart(x,y,target){
+  const li=target.closest('li.swipe');
+  if(!li||target.closest('button'))return;
+  G={li,x,y,mode:''};
+  if(li.dataset.drag)G.timer=setTimeout(()=>{G.mode='drag';busy=true;G.top=li.offsetTop;li.classList.add('lift');if(navigator.vibrate)navigator.vibrate(30);tones([660],'sine',.15)},380);
+}
+function gMove(x,y,e){
+  if(!G)return;
+  const dx=x-G.x,dy=y-G.y,li=G.li;
+  if(!G.mode){
+    if(dx<-12&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(G.timer);G.mode='swipe';busy=true;li.classList.add('swiping')}
+    else if(Math.abs(dy)>10||dx>12){clearTimeout(G.timer);G=null;return}
+    else return;
+  }
+  if(e.cancelable)e.preventDefault();
+  if(G.mode==='swipe'){
+    const off=Math.max(-li.offsetWidth,Math.min(0,dx));
+    li.querySelector('.item').style.transform=`translateX(${off}px)`;
+    G.armed=off<-Math.min(130,li.offsetWidth*.4);
+    li.classList.toggle('armed',G.armed);
+    li.querySelector('.under').textContent=G.armed?'松手删除':'继续左滑删除';
+  }else{
+    const ul=li.parentNode;
+    for(const o of ul.children){
+      if(o===li)continue;
+      const r=o.getBoundingClientRect(),mid=r.top+r.height/2,below=!!(li.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING);
+      if(below&&y>mid){ul.insertBefore(li,o.nextSibling);break}
+      if(!below&&y<mid){ul.insertBefore(li,o);break}
+    }
+    li.style.transform=`translateY(${y-G.y-(li.offsetTop-G.top)}px) scale(1.02)`;
+  }
+}
+function gEnd(cancelled){
+  if(!G)return;
+  clearTimeout(G.timer);
+  const {li,mode,armed}=G;G=null;
+  if(!mode)return;
+  busy=false;noClick=Date.now();
+  if(mode==='swipe'&&armed&&!cancelled)removeItem(li.dataset.id,li.dataset.kind);
+  else if(mode==='drag'){
+    [...li.parentNode.children].forEach((o,i)=>{const it=(o.dataset.kind==='habit'?S.habits:S.todos).find(t=>t.id===o.dataset.id);if(it&&it.ord!==i){it.ord=i;it.u=Date.now()}});
+    changed();
+  }else renderLists();
+}
+{
+  const box=$('#lists');
+  box.addEventListener('touchstart',e=>gStart(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true});
+  box.addEventListener('touchmove',e=>gMove(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+  box.addEventListener('touchend',()=>gEnd());
+  box.addEventListener('touchcancel',()=>gEnd(true));
+  box.addEventListener('mousedown',e=>{if(e.button===0)gStart(e.clientX,e.clientY,e.target)});
+  addEventListener('mousemove',e=>gMove(e.clientX,e.clientY,e));
+  addEventListener('mouseup',()=>gEnd());
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('li.swipe'))e.preventDefault()});
+  box.addEventListener('click',e=>{if(Date.now()-noClick<350){e.stopPropagation();e.preventDefault()}},true);
+}
+
+/* ---------- 亲手拆奖励 ---------- */
+let boxQueue=[];
+function openBox(r){
+  const el=$('#unbox');
+  if(!el.hidden){boxQueue.push(r);return}
+  const T=L(),stage=document.createElement('div');
+  el.innerHTML=`<div class="card"><h3>${r.preview?'试拆一次':'奖励到手，亲手拆开'}</h3><p>${T.how}</p><div class="boxStage"></div><div class="row boxBtns"><button class="btn ghost" data-box="skip">直接打开</button><button class="btn ghost" data-box="later">稍后再拆</button></div></div>`;
+  el.hidden=false;
+  const st=el.querySelector('.boxStage'),prize=`<div class="prize"><div class="big">${esc(r.ico)}</div><b>${esc(r.name)}</b></div>`;
+  let done=false,holdTimer;
+  const reveal=()=>{
+    if(done)return;done=true;clearTimeout(holdTimer);
+    st.innerHTML=prize;st.classList.add('open');
+    el.querySelector('h3').textContent='你赢得了';el.querySelector('p').textContent='';
+    el.querySelector('.boxBtns').innerHTML=r.preview?'<button class="btn alt" data-box="later">关闭</button>':'<button class="btn alt" data-box="claim">现在就兑现</button><button class="btn ghost" data-box="later">先收着</button>';
+    const live=S.rewards.find(x=>x.id===r.id);if(live){live.opened=today();live.u=Date.now();save();renderRewards()}
+    confetti();const s=T.snd;tones([0,4,7,12,7,12].map(n=>s.base*Math.pow(2,n/12)),s.w,.3,.14);say('恭喜你！');
+  };
+  el.onclick=e=>{
+    const b=e.target.closest('[data-box]');if(!b)return;
+    if(b.dataset.box==='skip')return reveal();
+    if(b.dataset.box==='claim')claim(r.id);
+    clearTimeout(holdTimer);el.hidden=true;
+    if(boxQueue.length)openBox(boxQueue.shift());
+  };
+  if(T.open==='scratch'){
+    st.innerHTML=prize+'<canvas width="520" height="400" aria-label="刮开"></canvas>';
+    const cv=st.querySelector('canvas'),g=cv.getContext('2d');
+    g.fillStyle='#2d4a8a';g.fillRect(0,0,520,400);g.lineCap='round';
+    for(let i=0;i<260;i++){g.strokeStyle=rand(['#2d4a8a','#4f86c6','#f2b632','#d9533b','#5c8f4e']);g.lineWidth=18;const x=Math.random()*520,y=Math.random()*400;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+30,y-20,x+60,y);g.stroke()}
+    g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.fillText('刮开我',260,215);
+    let last=null,n=0;
+    const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*520/b.width,(e.clientY-b.top)*400/b.height]};
+    const rub=(a,b)=>{g.globalCompositeOperation='destination-out';g.lineWidth=70;g.beginPath();g.moveTo(...a);g.lineTo(b[0]+.1,b[1]);g.stroke()};
+    cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);last=pos(e);rub(last,last)};
+    cv.onpointermove=e=>{if(!last)return;const p=pos(e);rub(last,p);last=p;if(++n%6===0){const d=g.getImageData(0,0,520,400).data;let c=0,t=0;for(let i=3;i<d.length;i+=4*97){t++;if(!d[i])c++}if(c/t>.45)reveal()}};
+    cv.onpointerup=cv.onpointercancel=()=>last=null;
+    return;
+  }
+  st.innerHTML=`<button class="boxIcon" aria-label="${T.how}">${T.box}</button><div class="boxMeter"><i></i></div>`;
+  const icon=st.querySelector('.boxIcon'),bar=st.querySelector('.boxMeter i');
+  if(T.open==='tap'){
+    let n=0;
+    icon.onclick=()=>{n++;bar.style.width=n*20+'%';icon.style.fontSize=90+n*10+'px';icon.classList.remove('shake');void icon.offsetWidth;icon.classList.add('shake');tones([300+n*90],'triangle',.2);const b=icon.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,6);if(n>=5)reveal()};
+  }else if(T.open==='hold'){
+    const stop=()=>{clearTimeout(holdTimer);bar.style.transition='width .2s';bar.style.width='0';icon.classList.remove('holding')};
+    icon.onpointerdown=e=>{e.preventDefault();bar.style.transition='width 1.5s linear';bar.style.width='100%';icon.classList.add('holding');holdTimer=setTimeout(reveal,1500)};
+    icon.onpointerup=icon.onpointerleave=icon.onpointercancel=stop;
+    icon.onkeydown=e=>{if(e.key==='Enter')reveal()};
+  }else{
+    let y0=null;
+    icon.onpointerdown=e=>{icon.setPointerCapture(e.pointerId);y0=e.clientY};
+    icon.onpointermove=e=>{if(y0===null)return;const d=Math.min(0,e.clientY-y0);icon.style.transform=`translateY(${d*.7}px) rotate(${d/12}deg)`;bar.style.width=Math.min(100,-d/1.2)+'%';if(d<-120){y0=null;reveal()}};
+    icon.onpointerup=icon.onpointercancel=()=>{y0=null;icon.style.transform='';bar.style.width='0'};
+    icon.onkeydown=e=>{if(e.key==='Enter')reveal()};
+  }
+}
+function claim(id){
+  const r=S.rewards.find(x=>x.id===id);if(!r)return;
+  r.claimed=true;r.u=Date.now();changed();toast('奖励已兑现，好好享受',()=>{const t=S.rewards.find(x=>x.id===id);t.claimed=false;t.u=Date.now();changed()});
+}
+
+/* ---------- 专注计时器 ---------- */
+let F0=null,focusTimer;
+try{F0=JSON.parse(store.get('dp2_focus'))}catch(e){}
+const saveFocus=()=>F0?store.set('dp2_focus',JSON.stringify(F0)):store.del('dp2_focus');
+const left=()=>F0.paused!=null?F0.paused:Math.max(0,F0.end-Date.now());
+const clock=ms=>{const s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
+function chooseFocus(id,title){
+  if(F0){F0.min=false;showFocus();return toast('已经有一个计时在进行')}
+  modal(`<h3>专注多久？</h3><p>${esc(title)}</p><div class="row">${[5,15,25,45].map(m=>`<button class="btn ${m===25?'alt':'ghost'}" style="flex:1 1 70px" data-act="focusGo" data-min="${m}" data-id="${id}" data-title="${esc(title)}">${m} 分钟</button>`).join('')}</div><div class="row"><button class="btn ghost" data-act="close">取消</button></div>`);
+}
+function startFocus(id,title,min){F0={id,title,total:min*60000,end:Date.now()+min*60000,paused:null,min:false,day:today()};saveFocus();showFocus();say('我陪着你，开始吧')}
+function showFocus(){
+  const el=$('#focus'),pill=$('#focusPill');
+  if(!F0){el.hidden=pill.hidden=true;clearInterval(focusTimer);focusTimer=0;return}
+  if(!focusTimer)focusTimer=setInterval(drawFocus,500);
+  el.hidden=F0.min;pill.hidden=!F0.min;
+  if(!F0.min)el.innerHTML=`<div class="card"><h3>${esc(F0.title)}</h3><div class="dial"><div class="face">${petNow()}<b id="fClock"></b></div></div><p id="fText"></p><div class="row" id="fBtns"></div></div>`;
+  F0.shown='';drawFocus();
+}
+function drawFocus(){
+  if(!F0)return;
+  const ms=left(),over=ms<=0,state=over?'over':F0.paused!=null?'pause':'run';
+  $('#focusPill').textContent=over?'时间到':'专注中 '+clock(ms);
+  if(over&&!F0.rang){F0.rang=true;F0.min=false;saveFocus();chime('win');if(navigator.vibrate)navigator.vibrate([200,100,200]);return showFocus()}
+  if(F0.min||!$('#fClock'))return;
+  $('#fClock').textContent=clock(ms);
+  $('#focus .dial').style.setProperty('--p',(1-ms/F0.total)*360+'deg');
+  if(F0.shown===state)return;F0.shown=state;
+  $('#fText').textContent=over?'时间到，这件事做完了吗？':state==='pause'?'已暂停':L().name+'在陪你，先别看手机';
+  $('#fBtns').innerHTML=over?'<button class="btn alt" data-act="focusDone">做完了，打卡</button><button class="btn ghost" data-act="focusMore">再来 5 分钟</button><button class="btn ghost" data-act="focusStop">先不打卡</button>':
+    `<button class="btn" data-act="focusPause">${state==='pause'?'继续':'暂停'}</button><button class="btn ghost" data-act="focusMin">缩到角落</button><button class="btn ghost" data-act="focusStop">放弃</button>`;
+}
+
+function playAct(act,el){
+  const d=el.dataset;
+  if(act==='edit')editItem(d.id,d.kind);
+  else if(act==='editDel'){nextModal();removeItem(d.id,d.kind)}
+  else if(act==='focus')chooseFocus(d.id,d.title);
+  else if(act==='focusGo'){nextModal();startFocus(d.id,d.title,+d.min)}
+  else if(act==='focusPause'){if(F0.paused!=null){F0.end=Date.now()+F0.paused;F0.paused=null}else F0.paused=left();saveFocus();drawFocus()}
+  else if(act==='focusMin'){F0.min=true;saveFocus();showFocus()}
+  else if(act==='focusShow'){F0.min=false;saveFocus();showFocus()}
+  else if(act==='focusMore'){F0.total=300000;F0.end=Date.now()+300000;F0.rang=false;saveFocus();showFocus()}
+  else if(act==='focusStop'){F0=null;saveFocus();showFocus()}
+  else if(act==='focusDone'){const {id}=F0,day=today();F0=null;saveFocus();showFocus();if(itemsFor(day).some(i=>i.id===id)&&!isDone(day,id))setCheck(day,id,true)}
+  else if(act==='open'){const r=S.rewards.find(x=>x.id===d.id);if(r)openBox(r)}
+  else if(act==='tryBox')openBox({preview:true,ico:'🎁',name:'这里会显示你设置的奖品'});
+  else if(act==='tryFocus')startFocus('test','试用专注计时',1);
+  else if(act==='hintOk'){store.set('dp2_hint','1');renderLists()}
+  else if(act==='pet'){petJump();const s=dayStat(today());tones([L().snd.base,L().snd.base*1.5],L().snd.w,.18);say(rand([growthText(),s.total&&s.done<s.total?`还有 ${s.total-s.done} 件，${L().idle}`:L().idle,L().play]))}
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.card,button,nav,input,select,textarea,label,summary,#modal,#unbox,#focus,#toast,#dayLabel,#bubble')){
+    playTap(e.clientX,e.clientY);
+    if(e.clientY+scrollY<160&&e.clientX>innerWidth*.64){for(let i=0;i<3;i++)emit({x:e.clientX,y:e.clientY,shape:'ring',color:'#fff3c4',size:9,age:-i*8,life:34});burst(e.clientX,e.clientY,18,6);say(L().play)}
+  }
+});
+
+/* ---------- 启动 ---------- */
+$('#fDate').value=$('#rStart').value=$('#rEnd').value=today();syncType();
+(function icon(){const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#2d4a8a';g.fillRect(0,0,180,180);g.fillStyle='#f2b632';g.beginPath();g.arc(90,90,62,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=18;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(58,94);g.lineTo(82,116);g.lineTo(124,68);g.stroke();$('#touchIcon').href=c.toDataURL()})();
+if(cfg()){$('#sToken').value=cfg().token;syncMsg('自动同步已开启')}
+render();openReminder();announceRewards();syncNow();showFocus();
+function tickClock(){
+  if(today()!==lastDay){if(view===lastDay)view=today();lastDay=today();$('#fDate').value=view;render();openReminder()}
+  else{renderHead();renderLists()}
+  checkAlarms();
+}
+setInterval(tickClock,20000);checkAlarms();
+setInterval(()=>{if(!document.hidden&&cfg())syncNow()},90000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();if(cfg())syncNow()}});
+let lastW=innerWidth,rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;applyLook(true)}},200)});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
